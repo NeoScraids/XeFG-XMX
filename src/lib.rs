@@ -6,9 +6,10 @@
 //! XeFG's exports are answered with functions of ours so the multiplier can be changed while the game runs. With any
 //! other XeFG build it does nothing.
 //!
-//! Settings and logs are in the `XeFG-XMX` folder beside the mod.
+//! Settings, logs and the model's shaders are in the `XeFG-XMX` folder it makes beside itself.
 //! xeunlock.rs and xepacing.rs come from VGLALALA/vodka-rdna (GPL-3.0-or-later).
 
+mod shaders;
 mod xepacing;
 mod xeunlock;
 
@@ -20,17 +21,17 @@ use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering::Relaxed};
 use windows_sys::Win32::Foundation::{FARPROC, HANDLE, HMODULE};
 use windows_sys::Win32::System::LibraryLoader::{
     GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, GetModuleFileNameW,
-    GetModuleHandleExW, GetModuleHandleW, GetProcAddress, LOAD_WITH_ALTERED_SEARCH_PATH, LoadLibraryExW,
+    GetModuleHandleExW, GetModuleHandleW, GetProcAddress,
 };
 use windows_sys::Win32::System::Memory::{PAGE_READWRITE, VirtualProtect};
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
 use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
-struct Settings { multiplier: u32, xmx: bool, vram_saver: bool }
+struct Settings { multiplier: u32, xmx: bool, vram_saver: bool, download: bool }
 
 fn parse(text: &str) -> Settings {
-    let mut s = Settings { multiplier: 3, xmx: true, vram_saver: true };
+    let mut s = Settings { multiplier: 3, xmx: true, vram_saver: true, download: true };
     for line in text.lines() {
         let line = line.split([';', '#']).next().unwrap_or("");
         let Some((key, value)) = line.split_once('=') else { continue };
@@ -39,6 +40,7 @@ fn parse(text: &str) -> Settings {
             "multiplier" => if let Ok(n) = value.trim_end_matches('x').parse::<u32>() { s.multiplier = n.clamp(2, 6) },
             "model" => s.xmx = value != "intel",
             "vram_saver" => s.vram_saver = !matches!(value.as_str(), "off" | "0" | "no" | "false"),
+            "download" => s.download = !matches!(value.as_str(), "off" | "0" | "no" | "false"),
             _ => {}
         }
     }
@@ -60,13 +62,7 @@ fn folder() -> PathBuf {
     PathBuf::from(String::from_utf16_lossy(&path[..n as usize])).parent().map(|p| p.join("XeFG-XMX")).unwrap_or_default()
 }
 
-fn open(path: &Path) -> HMODULE {
-    let wide: Vec<u16> = path.to_string_lossy().encode_utf16().chain([0]).collect();
-    // SAFETY: a terminated absolute path.
-    unsafe { LoadLibraryExW(wide.as_ptr(), std::ptr::null_mut(), LOAD_WITH_ALTERED_SEARCH_PATH) }
-}
-
-const DEFAULTS: &str = "; XeFG XMX\r\n; [ES] Frames en pantalla por cada frame real: 2x, 3x, 4x, 5x o 6x. En el juego: RePag = mas, AvPag = menos.\r\n; [EN] Frames shown for each real one: 2x, 3x, 4x, 5x or 6x. In game: PageUp = more, PageDown = less.\r\nmultiplier = 3x\r\n; [ES] xmx = modelo multi-frame portado, intel = modelo normal de Intel (reinicia el juego)\r\n; [EN] xmx = ported multi frame model, intel = Intel's normal model (restart the game)\r\nmodel = xmx\r\n; [ES] on = ahorra VRAM (LARP_ALIAS_SHARE=1 de VODKA), off = no lo toca (reinicia el juego)\r\n; [EN] on = saves VRAM (VODKA's LARP_ALIAS_SHARE=1), off = leaves it alone (restart the game)\r\nvram_saver = on\r\n";
+const DEFAULTS: &str = "; XeFG XMX\r\n; [ES] Frames en pantalla por cada frame real: 2x, 3x, 4x, 5x o 6x. En el juego: RePag = mas, AvPag = menos.\r\n; [EN] Frames shown for each real one: 2x, 3x, 4x, 5x or 6x. In game: PageUp = more, PageDown = less.\r\nmultiplier = 3x\r\n; [ES] xmx = modelo multi-frame portado, intel = modelo normal de Intel (reinicia el juego)\r\n; [EN] xmx = ported multi frame model, intel = Intel's normal model (restart the game)\r\nmodel = xmx\r\n; [ES] on = ahorra VRAM (LARP_ALIAS_SHARE=1 de VODKA), off = no lo toca (reinicia el juego)\r\n; [EN] on = saves VRAM (VODKA's LARP_ALIAS_SHARE=1), off = leaves it alone (restart the game)\r\nvram_saver = on\r\n; [ES] on = la primera vez descarga los shaders del modelo XMX (GitHub de dashdogy, 5 MB) y los comprueba, off = no usa internet\r\n; [EN] on = the first time, downloads the XMX model's shaders (dashdogy's GitHub, 5 MB) and checks them, off = no internet\r\ndownload = on\r\n";
 
 const ALIAS_SHARE: &str = "LARP_ALIAS_SHARE";
 static SAVER: OnceLock<&str> = OnceLock::new();
@@ -113,9 +109,9 @@ fn setup(original: HMODULE) {
             return Loaded { original: 0, most: 2 };
         }
         // The port first: without it XeFG must keep its 2x model for every count, as vodka-rdna does.
-        let ported = set.xmx && install_port(&dir, original);
+        let ported = set.xmx && have_shaders(&dir, set.download) && install_port(original);
         if set.xmx && !ported {
-            tracing::warn!("the XMX model was not installed (see xemfg_port.log); Intel's 2x model is used");
+            tracing::warn!("the XMX model was not installed; Intel's 2x model is used");
         }
         // Room for every count, so it can be changed while the game runs.
         let most = match xeunlock::apply(original, MOST - 1, !ported) {
@@ -216,15 +212,29 @@ pub unsafe extern "system" fn DllMain(_module: HMODULE, reason: u32, _reserved: 
 }
 
 
-fn install_port(dir: &Path, original: HMODULE) -> bool {
-    let port = open(&dir.join("xemfg_port.dll"));
-    if port.is_null() { return false; }
-    // SAFETY: the export's signature is `int(HMODULE)`; no context exists yet.
-    unsafe {
-        GetProcAddress(port, c"XemfgPortInstall".as_ptr().cast()).is_some_and(|f| {
-            std::mem::transmute::<unsafe extern "system" fn() -> isize, unsafe extern "C" fn(HMODULE) -> i32>(f)(original) == 1
-        })
-    }
+/// The model's shaders are there, or were fetched now: only the first time XeFG is used, and for at most 30 s.
+/// A slower download goes on beside the game and serves the next start.
+fn have_shaders(dir: &Path, download: bool) -> bool {
+    if shaders::present(dir) { return true; }
+    tracing::info!(download, "first use: getting the XMX model's shaders");
+    let (tell, told) = std::sync::mpsc::channel();
+    let to = dir.to_path_buf();
+    std::thread::spawn(move || {
+        let done = shaders::fetch(&to, download);
+        match &done {
+            Ok(from) => tracing::info!(from, "shaders ready"),
+            Err(why) => tracing::warn!(why, by_hand = shaders::ZIP_NAME, "no shaders; tried again at the next start"),
+        }
+        let _ = tell.send(done.is_ok());
+    });
+    told.recv_timeout(std::time::Duration::from_secs(30)).unwrap_or(false)
+}
+
+unsafe extern "C" { fn XemfgPortInstall(module: HMODULE) -> i32; }
+
+fn install_port(original: HMODULE) -> bool {
+    // SAFETY: port/entry.cpp's function; the known XeFG build is loaded and no context exists yet.
+    unsafe { XemfgPortInstall(original) == 1 }
 }
 
 fn original(name: &std::ffi::CStr) -> usize {
@@ -372,7 +382,7 @@ mod tests {
     #[test]
     fn defaults_are_xmx_at_3x() {
         let s = parse(super::DEFAULTS);
-        assert!(s.multiplier == 3 && s.xmx && s.vram_saver);
+        assert!(s.multiplier == 3 && s.xmx && s.vram_saver && s.download);
         assert!(!parse("vram_saver = OFF ; note").vram_saver && parse("multiplier=2").vram_saver);
     }
 

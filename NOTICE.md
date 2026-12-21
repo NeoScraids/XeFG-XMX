@@ -7,7 +7,7 @@
 `runtime_layout.generated.h`, `runtime_payload.*`, `port/model_port.h`, `port/shader_port.h`.
 
 
-MIT License, Copyright (c) 2026 Michael Robles. The installer writes a copy next to the generated program set. The full text
+MIT License, Copyright (c) 2026 Michael Robles. The mod notes their origin next to the shaders. The full text
 is reproduced here:
 
 ```
@@ -32,8 +32,8 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 ## Intel XeSS Frame Generation program data
 
 This project does not ship Intel's XeSS SDK binaries, model weights or tensors, and it does not commit the ported
-program set either. The installer downloads MFG-Unlocker's pinned v1.7.0 release dll, extracts `xefg_mfg_programs\programs.tsv`
-and the DXIL programs it lists, and verifies them against MFG-Unlocker's pinned manifest SHA-256. The dll reads that set
+program set either. The mod, on first use, downloads MFG-Unlocker's pinned v1.7.0 release dll, extracts `xefg_mfg_programs\programs.tsv`
+and the DXIL programs it lists, and verifies them against MFG-Unlocker's pinned manifest SHA-256. The mod reads that set
 from next to itself at runtime. The release dll itself is not redistributed by this project.
 
 That program data is derived from programs in Intel's XeSS SDK and is not covered by MFG-Unlocker's MIT license; it

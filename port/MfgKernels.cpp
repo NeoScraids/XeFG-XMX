@@ -91,7 +91,7 @@ namespace
 	// next to the dll, either laid out flat or as MFG-Unlocker's build input has it
 	std::filesystem::path FindPrograms()
 	{
-		auto root = ThisModulePath().parent_path() / L"xefg_mfg_programs";
+		auto root = ThisModulePath().parent_path() / L"XeFG-XMX" / L"xefg_mfg_programs";
 
 		if (!std::filesystem::exists(root / "programs.tsv") && std::filesystem::exists(root / "programs" / "programs.tsv"))
 			root /= "programs";

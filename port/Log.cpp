@@ -9,7 +9,7 @@
 void Log::Write(std::string_view level, std::string_view message)
 {
 	static std::mutex mutex;
-	static std::ofstream file(ThisModulePath().replace_extension(L".log"), std::ios::trunc);
+	static std::ofstream file(ThisModulePath().parent_path() / L"XeFG-XMX" / L"xemfg_port.log", std::ios::trunc);
 
 	SYSTEMTIME now;
 	GetLocalTime(&now);

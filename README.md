@@ -8,12 +8,14 @@ Hace que la generación de frames de Intel XeSS (XeFG) use el **modelo multi-fra
 
 **Instalar**
 1. En VODKA, instala Intel XeSS (System → Runtimes) y elige **XeSS** como tipo de Frame generation, a **2x**.
-2. Cierra el juego, descomprime el ZIP y abre `Instalar.cmd`. Descarga los shaders de MFG-Unlocker v1.7.0 y comprueba su SHA-256.
-3. Juega. **RePág** sube el multiplicador y **AvPág** lo baja; F9 muestra el valor real.
+2. Cierra el juego. En el launcher ve a **Mods → Folders → Open folder** y copia ahí `XeFG-XMX.asi`.
+3. Juega. La primera vez, el mod descarga los shaders del modelo (5 MB, tarda unos segundos), los comprueba y ya no vuelve a usar internet. **RePág** sube el multiplicador y **AvPág** lo baja; F9 muestra el valor real.
 
-**Quitar:** `Quitar.cmd`, o borra `mods\XeFG-XMX.asi` y la carpeta `mods\XeFG-XMX`.
+**Quitar:** borra `mods\XeFG-XMX.asi` y la carpeta `mods\XeFG-XMX`.
 
 **Ajustes:** `mods\XeFG-XMX\xemfg.ini`. Con `model = intel` usa el modelo normal, para comparar (reinicia el juego). Con `vram_saver = off` el mod no toca la VRAM.
+
+**Sin descarga automática:** pon `download = off` en `xemfg.ini`, baja [MFGUnlocker-v1.7.0.zip](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.7.0) y déjalo sin descomprimir en `mods\XeFG-XMX`. El mod solo extrae los shaders y comprueba su SHA-256; no ejecuta nada de ese archivo. Sin los shaders funciona igual, pero con el modelo normal de Intel.
 
 **Ahorro de VRAM:** pone `LARP_ALIAS_SHARE=1`, una opción experimental que VODKA ya trae y que `vodka-rdna` usa por defecto. Si ya tienes esa variable definida, se respeta la tuya. En una RX 9070 XT a 4K, el pool de texturas dejó de crecer (de +1 GB en 29 min a casi plano en una sesión de 25 min). Si ves parpadeos o colores raros, prueba a apagarlo.
 
@@ -23,7 +25,7 @@ Hace que la generación de frames de Intel XeSS (XeFG) use el **modelo multi-fra
 - Lo más largo que se ha jugado con el mod son unos minutos. Falta probarlo en partidas largas y en otras tarjetas.
 - Reserva unos 170 MB más de VRAM a 4K que XeSS 2x.
 - Más multiplicador no son más FPS reales. Evita que (FPS reales × multiplicador) supere los Hz de tu pantalla.
-- Los archivos no están firmados; algún antivirus puede avisar. El código está aquí para revisarlo y compilarlo.
+- El archivo no está firmado; algún antivirus puede avisar. El código está aquí para revisarlo y compilarlo.
 
 **Reportes:** tarjeta, driver, versión de VODKA, resolución, FPS reales con 2x/3x/4x, y `mods\XeFG-XMX\xefg-xmx.log` y `xemfg_port.log`. Revisa los logs antes de publicarlos: pueden incluir rutas con tu nombre de usuario. No reportes estos fallos a VODKA, Intel, dashdogy ni realdody.
 
@@ -33,16 +35,18 @@ Makes Intel XeSS frame generation (XeFG) use the **"XMX" multi frame model porte
 
 **Install**
 1. In VODKA, install Intel XeSS (System → Runtimes) and choose **XeSS** as the Frame generation type, at **2x**.
-2. Close the game, extract the ZIP and open `Instalar.cmd`. It downloads the shaders from MFG-Unlocker v1.7.0 and checks their SHA-256.
-3. Play. **PageUp** raises the multiplier, **PageDown** lowers it; F9 shows the real value.
+2. Close the game. In the launcher go to **Mods → Folders → Open folder** and copy `XeFG-XMX.asi` there.
+3. Play. The first time, the mod downloads the model's shaders (5 MB, a few seconds), checks them and does not use the internet again. **PageUp** raises the multiplier, **PageDown** lowers it; F9 shows the real value.
 
-**Remove:** `Quitar.cmd`, or delete `mods\XeFG-XMX.asi` and the `mods\XeFG-XMX` folder.
+**Remove:** delete `mods\XeFG-XMX.asi` and the `mods\XeFG-XMX` folder.
 
 **Settings:** `mods\XeFG-XMX\xemfg.ini`. `model = intel` uses the normal model, for comparing (restart the game). With `vram_saver = off` the mod leaves VRAM alone.
 
+**No automatic download:** set `download = off` in `xemfg.ini`, get [MFGUnlocker-v1.7.0.zip](https://github.com/dashdogy/MFG-Unlocker/releases/tag/v1.7.0) and leave it, still zipped, in `mods\XeFG-XMX`. The mod only takes the shaders out and checks their SHA-256; nothing in that file is run. Without the shaders it still works, with Intel's normal model.
+
 **VRAM saver:** sets `LARP_ALIAS_SHARE=1`, an experimental switch VODKA already has and `vodka-rdna` uses by default. A value you set yourself is kept. On an RX 9070 XT at 4K the texture pool stopped growing (from +1 GB in 29 min to nearly flat over a 25 min session). If you see flicker or wrong colours, try turning it off.
 
-**Limits:** works only with `libxess_fg.dll` 1.3.1.78 (XeSS SDK 3.0.1 / 3.0.2) and does nothing with any other. It changes XeFG in memory, so crashes are possible: save first. So far it has only been played for minutes at a time, on one card. About 170 MB more VRAM at 4K than XeSS 2x. The files are unsigned.
+**Limits:** works only with `libxess_fg.dll` 1.3.1.78 (XeSS SDK 3.0.1 / 3.0.2) and does nothing with any other. It changes XeFG in memory, so crashes are possible: save first. So far it has only been played for minutes at a time, on one card. About 170 MB more VRAM at 4K than XeSS 2x. The file is unsigned.
 
 **Reports:** GPU, driver, VODKA version, resolution, real FPS at 2x/3x/4x, plus `xefg-xmx.log` and `xemfg_port.log` from `mods\XeFG-XMX`. Check the logs for your user name first. Please do not report these problems to VODKA, Intel, dashdogy or realdody.
 
@@ -53,7 +57,7 @@ Rust (MSVC) and Visual Studio 2022 Build Tools with C++: `powershell -File build
 ## Credits
 
 - **dashdogy** — [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker) (MIT): the ported multi frame model.
-- **realdody** — [dlssg-to-xefg-xmx](https://github.com/realdody/dlssg-to-xefg-xmx) (GPL-3.0): the port as separate code, and the shader extraction script.
+- **realdody** — [dlssg-to-xefg-xmx](https://github.com/realdody/dlssg-to-xefg-xmx) (GPL-3.0): the port as separate code, and the way its shaders are extracted.
 - **VGLALALA and contributors** — [vodka-rdna](https://github.com/VGLALALA/vodka-rdna) (GPL-3.0-or-later): the unlock and the frame pacing, from HJY-hajiyang/VDL-FSR, after OptiScaler / AMD-NR (XeFGPacing by Coldwood1026).
 - **skuza** — [VODKA](https://github.com/skuza-oss/vodka).
 - Written with Claude Code (Claude Opus 5.5).
