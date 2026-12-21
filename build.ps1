@@ -9,5 +9,5 @@ Compress-Archive dist\XeFG-XMX.asi, README.md, LICENSE, NOTICE.md "dist\XeFG-XMX
 foreach ($s in 'src', 'port', '.cargo', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'build.ps1', 'README.md', 'LICENSE', 'NOTICE.md', '.gitignore') { Copy-Item $s dist\src -Recurse }
 Compress-Archive dist\src\* "dist\XeFG-XMX-$version-source.zip"; Remove-Item dist\src -Recurse -Force
 $sha = [Security.Cryptography.SHA256]::Create()
-Get-ChildItem dist -File | ForEach-Object { "$([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($_.FullName))).Replace('-', '').ToLower())  $($_.Name)" } | Set-Content -Encoding ascii SHA256SUMS.tmp
-Move-Item SHA256SUMS.tmp dist\SHA256SUMS.txt; Get-Content dist\SHA256SUMS.txt
+$sums = Get-ChildItem dist -File | ForEach-Object { "$([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($_.FullName))).Replace('-', '').ToLower())  $($_.Name)" }
+[IO.File]::WriteAllText("$PSScriptRoot\dist\SHA256SUMS.txt", (($sums -join "`n") + "`n")); $sums
