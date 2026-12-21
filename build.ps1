@@ -17,4 +17,4 @@ foreach ($s in $src) { Copy-Item $s $tmp -Recurse }
 if (Test-Path "$tmp\port\build") { Remove-Item "$tmp\port\build" -Recurse -Force }
 Compress-Archive "$tmp\*" "dist\$name-source.zip"; Remove-Item $tmp -Recurse -Force
 $sha = [Security.Cryptography.SHA256]::Create()
-Get-ChildItem dist\*.zip | ForEach-Object { "$([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($_.FullName))).Replace('-', '').ToLower())  $($_.Name)" } | Tee-Object dist\SHA256SUMS.txt
+Get-ChildItem dist\*.zip | ForEach-Object { "$([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($_.FullName))).Replace('-', '').ToLower())  $($_.Name)" } | Set-Content -Encoding ascii dist\SHA256SUMS.txt; Get-Content dist\SHA256SUMS.txt
