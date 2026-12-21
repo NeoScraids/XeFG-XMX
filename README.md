@@ -1,3 +1,5 @@
+![XeFG XMX: multi-frame generation for Radeon on VODKA. Diagram of the frames generated between two real ones, from 2x to 6x.](https://raw.githubusercontent.com/NeoScraids/XeFG-XMX/main/assets/banner.png)
+
 # XeFG XMX — mod para VODKA / mod for VODKA
 
 **Experimental.** Probado solo en una RX 9070 XT / tested only on one RX 9070 XT. [English below](#english)
